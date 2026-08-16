@@ -5,34 +5,17 @@ import { HourlyForecast } from './components/HourlyForecast'
 import { RegionSelector } from './components/RegionSelector'
 import { ThemeToggle } from './components/ThemeToggle'
 import { WeatherDetail } from './components/WeatherDetail'
-import { CITIES, CITY_ORDER_STORAGE_KEY, CITY_STORAGE_KEY } from './data/cities'
+import { CITIES, CITY_STORAGE_KEY, DEFAULT_CITY } from './data/cities'
 import { useWeather } from './hooks/useWeather'
 import type { City } from './types/weather'
 
-/** 저장된 버튼 순서를 불러온다. 잘못된 값이면 기본 순서. */
-function loadOrder(): City[] {
-  try {
-    const raw = localStorage.getItem(CITY_ORDER_STORAGE_KEY)
-    if (raw) {
-      const names = JSON.parse(raw) as string[]
-      const ordered = names
-        .map((name) => CITIES.find((c) => c.name === name))
-        .filter((c): c is City => Boolean(c))
-      if (ordered.length === CITIES.length) return ordered
-    }
-  } catch {
-    // 저장값이 손상된 경우 기본 순서 사용
-  }
-  return [...CITIES]
-}
-
-function getInitialCity(fallback: City): City {
+function getInitialCity(): City {
   const stored = localStorage.getItem(CITY_STORAGE_KEY)
   if (stored) {
     try {
       const parsed = JSON.parse(stored) as Partial<City>
       if (typeof parsed.name === 'string') {
-        // 저장된 도시가 현재 4개 지역에 있으면 사용, 아니면 기본
+        // 저장된 도시가 현재 6개 지역에 있으면 사용, 아니면 기본(전주시)
         const match = CITIES.find((c) => c.name === parsed.name)
         if (match) return match
       }
@@ -40,25 +23,16 @@ function getInitialCity(fallback: City): City {
       // 저장값이 손상된 경우 기본 도시 사용
     }
   }
-  return fallback
+  return DEFAULT_CITY
 }
 
 function App() {
-  const [order, setOrder] = useState<City[]>(loadOrder)
-  const [city, setCity] = useState<City>(() => getInitialCity(order[0]))
+  const [city, setCity] = useState<City>(getInitialCity)
   const { data, loading, error, lastUpdated, refresh } = useWeather(city)
 
   useEffect(() => {
     localStorage.setItem(CITY_STORAGE_KEY, JSON.stringify(city))
   }, [city])
-
-  const handleReorder = (ordered: City[]) => {
-    setOrder(ordered)
-    localStorage.setItem(
-      CITY_ORDER_STORAGE_KEY,
-      JSON.stringify(ordered.map((c) => c.name)),
-    )
-  }
 
   return (
     <div className="min-h-svh bg-sky-50 text-slate-800 transition-colors dark:bg-slate-900 dark:text-slate-100">
@@ -88,7 +62,7 @@ function App() {
           </div>
         </header>
 
-        <RegionSelector cities={order} selected={city} onSelect={setCity} onReorder={handleReorder} />
+        <RegionSelector selected={city} onSelect={setCity} />
 
         <main className="mt-4 space-y-4">
           {loading && !data && (
@@ -123,7 +97,7 @@ function App() {
         </main>
 
         <footer className="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
-          데이터: Open-Meteo (CC BY 4.0) · 군산·고창·순창·임실
+          데이터: Open-Meteo (CC BY 4.0) · 전주·완주·김제·임실·순창·익산
         </footer>
       </div>
     </div>
