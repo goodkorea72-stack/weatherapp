@@ -5,6 +5,7 @@ import { DailyForecast } from './components/DailyForecast'
 import { HourlyForecast } from './components/HourlyForecast'
 import { ThemeToggle } from './components/ThemeToggle'
 import { WeatherDetail } from './components/WeatherDetail'
+import { WeatherMap } from './components/WeatherMap'
 import { CITY_STORAGE_KEY, DEFAULT_CITY } from './data/cities'
 import { useWeather } from './hooks/useWeather'
 import type { City } from './types/weather'
@@ -65,6 +66,11 @@ function App() {
         </header>
 
         <CitySelector selected={city} onSelect={setCity} />
+
+        {/* 지도: 마커 클릭으로 도시 전환 */}
+        <div className="relative z-0 mt-4 overflow-hidden rounded-3xl shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10">
+          <WeatherMap selected={city} onSelect={setCity} />
+        </div>
 
         <main className="mt-4 space-y-4">
           {loading && !data && (
