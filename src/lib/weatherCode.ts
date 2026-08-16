@@ -53,3 +53,11 @@ const NIGHT_ICONS: Record<string, string> = {
 export function getNightIcon(icon: string): string {
   return NIGHT_ICONS[icon] ?? icon
 }
+
+/**
+ * 강수성 날씨(비/눈/뇌우)인지 판별.
+ * WMO 코드 51 이상이 모두 강수 계열이다.
+ */
+export function isRainy(code: number): boolean {
+  return code >= 51
+}

@@ -34,6 +34,7 @@ export interface HourlyUnits {
   time: string
   temperature_2m: string
   precipitation_probability: string
+  precipitation: string
   weather_code: string
 }
 
@@ -41,6 +42,7 @@ export interface HourlyWeather {
   time: string[]
   temperature_2m: number[]
   precipitation_probability: (number | null)[]
+  precipitation: number[]
   weather_code: number[]
 }
 
@@ -50,6 +52,7 @@ export interface DailyUnits {
   temperature_2m_max: string
   temperature_2m_min: string
   precipitation_probability_max: string
+  precipitation_sum: string
   sunrise: string
   sunset: string
 }
@@ -60,6 +63,7 @@ export interface DailyWeather {
   temperature_2m_max: number[]
   temperature_2m_min: number[]
   precipitation_probability_max: (number | null)[]
+  precipitation_sum: number[]
   sunrise: string[]
   sunset: string[]
 }

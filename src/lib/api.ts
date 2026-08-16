@@ -12,13 +12,19 @@ const CURRENT_PARAMS = [
   'wind_speed_10m',
 ].join(',')
 
-const HOURLY_PARAMS = ['temperature_2m', 'precipitation_probability', 'weather_code'].join(',')
+const HOURLY_PARAMS = [
+  'temperature_2m',
+  'precipitation_probability',
+  'precipitation',
+  'weather_code',
+].join(',')
 
 const DAILY_PARAMS = [
   'weather_code',
   'temperature_2m_max',
   'temperature_2m_min',
   'precipitation_probability_max',
+  'precipitation_sum',
   'sunrise',
   'sunset',
 ].join(',')

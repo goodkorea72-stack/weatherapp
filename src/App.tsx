@@ -1,41 +1,64 @@
 import { useEffect, useState } from 'react'
-import { CitySelector } from './components/CitySelector'
 import { CurrentWeather } from './components/CurrentWeather'
 import { DailyForecast } from './components/DailyForecast'
 import { HourlyForecast } from './components/HourlyForecast'
+import { RegionSelector } from './components/RegionSelector'
 import { ThemeToggle } from './components/ThemeToggle'
 import { WeatherDetail } from './components/WeatherDetail'
-import { WeatherMap } from './components/WeatherMap'
-import { CITY_STORAGE_KEY, DEFAULT_CITY } from './data/cities'
+import { CITIES, CITY_ORDER_STORAGE_KEY, CITY_STORAGE_KEY } from './data/cities'
 import { useWeather } from './hooks/useWeather'
 import type { City } from './types/weather'
 
-function getInitialCity(): City {
+/** 저장된 버튼 순서를 불러온다. 잘못된 값이면 기본 순서. */
+function loadOrder(): City[] {
+  try {
+    const raw = localStorage.getItem(CITY_ORDER_STORAGE_KEY)
+    if (raw) {
+      const names = JSON.parse(raw) as string[]
+      const ordered = names
+        .map((name) => CITIES.find((c) => c.name === name))
+        .filter((c): c is City => Boolean(c))
+      if (ordered.length === CITIES.length) return ordered
+    }
+  } catch {
+    // 저장값이 손상된 경우 기본 순서 사용
+  }
+  return [...CITIES]
+}
+
+function getInitialCity(fallback: City): City {
   const stored = localStorage.getItem(CITY_STORAGE_KEY)
   if (stored) {
     try {
       const parsed = JSON.parse(stored) as Partial<City>
-      if (
-        typeof parsed.name === 'string' &&
-        typeof parsed.lat === 'number' &&
-        typeof parsed.lon === 'number'
-      ) {
-        return parsed as City
+      if (typeof parsed.name === 'string') {
+        // 저장된 도시가 현재 4개 지역에 있으면 사용, 아니면 기본
+        const match = CITIES.find((c) => c.name === parsed.name)
+        if (match) return match
       }
     } catch {
       // 저장값이 손상된 경우 기본 도시 사용
     }
   }
-  return DEFAULT_CITY
+  return fallback
 }
 
 function App() {
-  const [city, setCity] = useState<City>(getInitialCity)
+  const [order, setOrder] = useState<City[]>(loadOrder)
+  const [city, setCity] = useState<City>(() => getInitialCity(order[0]))
   const { data, loading, error, lastUpdated, refresh } = useWeather(city)
 
   useEffect(() => {
     localStorage.setItem(CITY_STORAGE_KEY, JSON.stringify(city))
   }, [city])
+
+  const handleReorder = (ordered: City[]) => {
+    setOrder(ordered)
+    localStorage.setItem(
+      CITY_ORDER_STORAGE_KEY,
+      JSON.stringify(ordered.map((c) => c.name)),
+    )
+  }
 
   return (
     <div className="min-h-svh bg-sky-50 text-slate-800 transition-colors dark:bg-slate-900 dark:text-slate-100">
@@ -65,12 +88,7 @@ function App() {
           </div>
         </header>
 
-        <CitySelector selected={city} onSelect={setCity} />
-
-        {/* 지도: 마커 클릭으로 도시 전환 */}
-        <div className="relative z-0 mt-4 overflow-hidden rounded-3xl shadow-sm ring-1 ring-slate-900/5 dark:ring-white/10">
-          <WeatherMap selected={city} onSelect={setCity} />
-        </div>
+        <RegionSelector cities={order} selected={city} onSelect={setCity} onReorder={handleReorder} />
 
         <main className="mt-4 space-y-4">
           {loading && !data && (
@@ -105,7 +123,7 @@ function App() {
         </main>
 
         <footer className="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
-          데이터: Open-Meteo (CC BY 4.0) · 전라북도 14개 시군
+          데이터: Open-Meteo (CC BY 4.0) · 군산·고창·순창·임실
         </footer>
       </div>
     </div>

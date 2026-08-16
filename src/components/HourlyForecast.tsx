@@ -18,27 +18,48 @@ export function HourlyForecast({ data }: { data: OpenMeteoResponse }) {
       time: hourly.time[idx],
       temp: hourly.temperature_2m[idx],
       pop: hourly.precipitation_probability[idx] ?? 0,
+      precip: hourly.precipitation[idx] ?? 0,
       code: hourly.weather_code[idx],
     }
   })
 
   return (
     <section className="rounded-3xl bg-white p-5 shadow-sm dark:bg-slate-800">
-      <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400">시간별 예보</h3>
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-        {items.map((item) => (
-          <div
-            key={item.time}
-            className="flex min-w-14 shrink-0 flex-col items-center gap-2 rounded-2xl px-2 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50"
-          >
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {formatHourLabel(item.time)}
-            </span>
-            <WeatherIcon code={item.code} size="sm" />
-            <span className="text-sm font-semibold">{formatTemp(item.temp)}</span>
-            <span className="text-xs text-sky-600 dark:text-sky-400">{item.pop}%</span>
-          </div>
-        ))}
+      <h3 className="text-sm font-semibold text-slate-500 dark:text-slate-400">시간별 강우량 (24시간)</h3>
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
+        {items.map((item) => {
+          const rainy = item.pop >= 50 || item.precip >= 0.5
+          return (
+            <div
+              key={item.time}
+              className={`flex min-w-20 shrink-0 flex-col items-center gap-1.5 rounded-2xl px-2 py-3 ${
+                rainy
+                  ? 'bg-sky-100 ring-1 ring-sky-300 dark:bg-sky-900/60 dark:ring-sky-700'
+                  : 'bg-slate-50 dark:bg-slate-700/40'
+              }`}
+            >
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {formatHourLabel(item.time)}
+              </span>
+              <WeatherIcon code={item.code} size="md" />
+              <span
+                className={`text-xl font-bold leading-none ${
+                  rainy ? 'text-sky-700 dark:text-sky-300' : 'text-slate-500 dark:text-slate-300'
+                }`}
+              >
+                {rainy ? '☔' : '·'} {item.pop}%
+              </span>
+              <span
+                className={`text-sm font-bold ${
+                  rainy ? 'text-sky-600 dark:text-sky-400' : 'text-slate-400 dark:text-slate-500'
+                }`}
+              >
+                {item.precip.toFixed(1)}mm
+              </span>
+              <span className="text-xs text-slate-400 dark:text-slate-500">{formatTemp(item.temp)}</span>
+            </div>
+          )
+        })}
       </div>
     </section>
   )
